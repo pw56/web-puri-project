@@ -11,13 +11,13 @@ type SourceImageInput = Blob | File | ImageBitmap | HTMLImageElement | ImageData
 
 /**
  * 高画質画像の実体をOPFSへ退避し、メモリ消費（OOM）を防ぐシングルトンクラス。
- * クラス定義自体は非公開とし、シングルトンインスタンス（`highResImageManager`）経由でのみ利用させる。
+ * クラス定義自体は非公開とし、シングルトンインスタンス（`puriHighResImageStoreManager`）経由でのみ利用させる。
  *
  * @remarks
  * - **実行環境**: 通常のWebアプリ、および一眼レフPTP制御・印刷用のNode.jsと連携するブース版Webアプリの双方で共通利用される。
  * - **ストレージ初期化**: インスタンス生成時（ページアクセス時）にOPFS内の一時画像フォルダの存在を確認し、残存していればフォルダごと削除してクリーンな状態にする。
  */
-declare class HighResImageManager {
+declare class puriHighResImageStoreManager {
   /**
    * 画像をストレージへ退避し、割り当てられた画像IDを返す。
    *
@@ -85,13 +85,13 @@ declare class HighResImageManager {
 }
 
 /**
- * `HighResImageManager` の存在を隠蔽し、開発者が通常の画像オブジェクトのように扱えるようにするラッパークラス。
+ * `PuriHighResImageStoreManager` の存在を隠蔽し、開発者が通常の画像オブジェクトのように扱えるようにするラッパークラス。
  *
  * @remarks
  * **設計・実装メモ**:
  * - **カプセル化**: 内部では画像データ本体ではなく `#imageId` のみを保持し、ユーザー（開発者）にインスタンス内に画像が入っているかのように錯覚させる。
  * - **非同期初期化**: JavaScriptの仕様上 `constructor` で `await` できないため、インスタンス生成後に専用の `init` メソッドを呼ぶか、静的ファクトリメソッド経由で初期化する設計とする。
- * - **自動ガベージコレクション連動**: `FinalizationRegistry` に自身を登録しておき、このインスタンスへの参照が切れてGC対象になった際、裏側で自動的に `HighResImageManager.remove(id)` と同等の削除処理を実行してOPFSの容量を解放する。
+ * - **自動ガベージコレクション連動**: `FinalizationRegistry` に自身を登録しておき、このインスタンスへの参照が切れてGC対象になった際、裏側で自動的に `PuriHighResImageStoreManager.remove(id)` と同等の削除処理を実行してOPFSの容量を解放する。
  */
 export declare class ManagedHighResImage {
   /**
@@ -101,7 +101,7 @@ export declare class ManagedHighResImage {
 
   /**
    * 非同期初期化メソッド。
-   * 裏側で `highResImageManager.add(image)` を実行し、返却された画像IDを `#imageId` に保持する。
+   * 裏側で `puriHighResImageStoreManager.add(image)` を実行し、返却された画像IDを `#imageId` に保持する。
    *
    * @param image 保持したい高画質画像データ
    */
@@ -109,25 +109,25 @@ export declare class ManagedHighResImage {
 
   /**
    * 保持している画像を `ImageBitmap` として取り出す。
-   * 裏側で `highResImageManager.getAsImageBitmap(this.#imageId)` を呼び出す。
+   * 裏側で `puriHighResImageStoreManager.getAsImageBitmap(this.#imageId)` を呼び出す。
    */
   toImageBitmap(): Promise<ImageBitmap>;
 
   /**
    * 保持している画像を `HTMLImageElement` として取り出す。
-   * 裏側で `highResImageManager.getAsHTMLImageElement(this.#imageId)` を呼び出す。
+   * 裏側で `puriHighResImageStoreManager.getAsHTMLImageElement(this.#imageId)` を呼び出す。
    */
   toHTMLImageElement(): Promise<HTMLImageElement>;
 
   /**
    * 保持している画像を変換なしの `File` として取り出す。
-   * 裏側で `highResImageManager.getAsFile(this.#imageId)` を呼び出す。
+   * 裏側で `puriHighResImageStoreManager.getAsFile(this.#imageId)` を呼び出す。
    */
   toFile(): Promise<File>;
 
   /**
    * 明示的にOPFS上の画像実体を削除する。
-   * 裏側で `highResImageManager.remove(this.#imageId)` を呼び出す。
+   * 裏側で `puriHighResImageStoreManager.remove(this.#imageId)` を呼び出す。
    *
    * @remarks
    * `FinalizationRegistry` による自動解放が機能するため、実務上で明示的に呼ばれる機会は少ない想定だが、即時解放したい場合のために用意する。
@@ -138,4 +138,4 @@ export declare class ManagedHighResImage {
 /**
  * 外部から利用する画像保持マネージャーのシングルトンインスタンス
  */
-export declare const highResImageManager: HighResImageManager;
+export declare const puriHighResImageStoreManager: PuriHighResImageStoreManager;
