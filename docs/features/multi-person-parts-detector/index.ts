@@ -52,5 +52,3 @@ export declare class MultiPersonPartsDetectorManager {
    */
   dispose(): Promise<void>;
 }
-
-export * from './type';

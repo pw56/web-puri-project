@@ -1,7 +1,7 @@
 /**
  * 2次元座標点（各人物のbbox内ローカル座標系）
  */
-export interface Point2D {
+interface Point2D {
   /** X座標 (px) */
   x: number;
   /** Y座標 (px) */
@@ -11,7 +11,7 @@ export interface Point2D {
 /**
  * バウンディングボックス（元画像座標系）
  */
-export interface BoundingBox {
+interface BoundingBox {
   /** 左上X座標 (px) */
   x: number;
   /** 左上Y座標 (px) */
@@ -25,7 +25,7 @@ export interface BoundingBox {
 /**
  * Centripetal Catmull-Rom スプライン曲線データ
  */
-export interface CatmullRomSpline {
+interface CatmullRomSpline {
   /** 制御点配列（bbox内ローカル座標） */
   points: Point2D[];
   /** 閉曲線かどうか */
@@ -37,7 +37,7 @@ export interface CatmullRomSpline {
 /**
  * 領域分割アルファマスクデータ（bbox内ローカル座標系）
  */
-export interface AlphaMask {
+interface AlphaMask {
   /** マスクの幅 (px) */
   width: number;
   /** マスクの高さ (px) */
@@ -49,7 +49,7 @@ export interface AlphaMask {
 /**
  * 円・楕円パラメータ（虹彩・瞳孔用）
  */
-export interface EyeCircle {
+interface EyeCircle {
   /** 中心座標（bbox内ローカル座標） */
   center: Point2D;
   /** 長軸半径 (px) */
@@ -63,7 +63,7 @@ export interface EyeCircle {
 /**
  * 片目に関する検出パーツ群
  */
-export interface EyeParts {
+interface EyeParts {
   /** インサイドライン（白目境界ギリギリまで補正済み） */
   insideLine: CatmullRomSpline;
   /** 上フレームライン */
@@ -89,7 +89,7 @@ export interface EyeParts {
 /**
  * Face Parsing等による全身・顔周辺パーツの領域マスク群
  */
-export interface SegmentationMasks {
+interface SegmentationMasks {
   /** 髪の毛（ViTMatte細分化およびフチ色RGB馴染ませ処理済み） */
   hair: AlphaMask;
   /** 首 */
@@ -114,7 +114,7 @@ export type ProcessingStep =
  * モデルの段階的展開スケジュール定義
  * キーは任意のフェーズ識別子、値はそのフェーズで同時にメモリ展開するステップ配列
  */
-export type DeploymentSchedule = Record<string, ProcessingStep[]>;
+type DeploymentSchedule = Record<string, ProcessingStep[]>;
 
 /**
  * ワーカーマネージャー初期化・実行オプション
