@@ -4,7 +4,7 @@
 
 ```mermaid
 flowchart LR
-    User["UIでの入力値"] --> EditFace["<b>EditFaceクラス</b><br>・目の加工<br>・鼻の加工<br>・口の加工<br>・涙袋の加工<br>・透明肌補正<br>・美肌補正<br>・輪郭補正など"]
+    User["UIパラメータ変更"] --> EditFace["<b>EditFaceクラス</b><br>・目の加工<br>・鼻の加工<br>・口の加工<br>・涙袋の加工<br>・透明肌補正<br>・美肌補正<br>・輪郭補正など"]
     EditFace --> Render["処理結果を反映"]
 
     style User fill:#e63919,stroke:#a3240d,stroke-width:2px,color:#fff
