@@ -3,33 +3,85 @@
 ## 処理の流れ
 
 ```mermaid
+%%{init: {'theme': 'base', 'themeVariables': { 'edgeLabelBackground':'transparent'}}}%%
 flowchart TB
-    subgraph Parallel["画像が並列で処理される (Web Worker)"]
+    %% 上部：緑色のワーカーグループ群
+    subgraph WorkersArea[" "]
         direction LR
-        Img["画像"] --> DetectMethod["<b>検出メソッド</b><br>・画像から人物とその顔のパーツを抽出"]
-        DetectMethod --> DetectedFace["<b>検出結果の顔のクラス (DetectedFace)</b><br>・背景除去済みの画像<br>・顔の輪郭 / 目の輪郭 / 鼻の輪郭 / 口の輪郭<br>・虹彩・瞳孔 / 涙袋 / まつ毛 / 髪・首マスク<br>・パーソナルカラー判定値 (b*)"]
-        DetectedFace -.->|次の画像へ| Img
+        
+        subgraph G_Bg["背景除去<br>(ワーカー)"]
+            direction TB
+            W_Bg1["ワーカー 1"]
+        end
+
+        subgraph G_Person["人物検出<br>(ワーカー)"]
+            direction TB
+            W_P1["ワーカー 1"]
+            W_P2["ワーカー 2"]
+        end
+
+        subgraph G_Landmark["ランドマーク検出<br>(ワーカー)"]
+            direction TB
+            W_L1["ワーカー 1"]
+            W_L2["ワーカー 2"]
+        end
+
+        subgraph G_Hair["前髪分離<br>(ワーカー)"]
+            direction TB
+            subgraph HairRow1[" "]
+                direction LR
+                W_H1["ワーカー 1"]
+                W_H2["ワーカー 2"]
+            end
+            subgraph HairRow2[" "]
+                direction LR
+                W_H3["ワーカー 3"]
+                W_H4["ワーカー 4"]
+            end
+            HairRow1 ~~~ HairRow2
+        end
     end
 
-    ModelManager["<b>モデルマネージャー</b><br>キュー管理・モデル展開タイミング制御・Wasmヒープ管理"]
+    %% 中央：モデルマネージャー
+    ModelManager["モデルマネージャー"]
 
-    subgraph Workers["ワーカープール"]
+    %% 下部：並列処理エリア
+    subgraph Parallel["画像が並列で処理される"]
         direction LR
-        W_Bg["<b>背景除去 (IS-Net)</b><br>ワーカー1"]
-        W_Person["<b>人物検出 (YOLO v11n)</b><br>ワーカー1 / ワーカー2"]
-        W_Landmark["<b>ランドマーク検出 (MediaPipe)</b><br>ワーカー1 / ワーカー2"]
-        W_Hair["<b>領域分割・前髪分離 (Face Parsing / ViTMatte)</b><br>ワーカー1 〜 ワーカー4"]
+        Img["画像"] --> DetectMethod["<b>検出メソッド</b><br>・画像から人物とその顔の<br>　パーツを抽出"]
+        DetectMethod --> DetectedFace["<b>検出結果の顔のクラス</b><br>・背景除去済みの画像<br>・顔の輪郭<br>・目の輪郭<br>・鼻の輪郭<br>・口の輪郭<br>・虹彩の縁<br>・..."]
+        DetectedFace --> Img
     end
 
-    DetectMethod <--> ModelManager
+    %% 矢印の接続（画像と同じ双方向・単方向関係）
+    G_Bg <--> ModelManager
+    G_Person <--> ModelManager
+    G_Landmark <--> ModelManager
+    G_Hair <--> ModelManager
+
+    ModelManager <--> DetectMethod
     ModelManager --> DetectedFace
-    ModelManager <--> Workers
 
-    style Img fill:#e63919,stroke:#a3240d,stroke-width:2px,color:#fff
-    style DetectMethod fill:#ffffff,stroke:#737373,stroke-width:2px,color:#000
-    style DetectedFace fill:#ffffff,stroke:#737373,stroke-width:2px,color:#000
-    style ModelManager fill:#2b95eb,stroke:#1b6cb0,stroke-width:2px,color:#fff
-    style Parallel fill:#e8d5f5,stroke:#9b59b6,stroke-width:2px,color:#000
+    %% スタイル定義（画像の配色を再現）
+    classDef greenBox fill:#54be6b,stroke:#2e7d32,stroke-width:2px,color:#000,font-weight:bold
+    classDef yellowNode fill:#f4c430,stroke:#c49000,stroke-width:2px,color:#000,font-weight:bold
+    classDef blueNode fill:#2b95eb,stroke:#1565c0,stroke-width:2px,color:#fff,font-weight:bold
+    classDef purpleBox fill:#e5d1f2,stroke:#9c27b0,stroke-width:2px,color:#000
+    classDef redNode fill:#e63919,stroke:#b71c1c,stroke-width:2px,color:#fff,font-weight:bold
+    classDef whiteBox fill:#ffffff,stroke:#757575,stroke-width:2px,color:#000
+    classDef invisible fill:transparent,stroke:none
+
+    class G_Bg,G_Person,G_Landmark,G_Hair greenBox
+    class W_Bg1,W_P1,W_P2,W_L1,W_L2,W_H1,W_H2,W_H3,W_H4 yellowNode
+    class ModelManager blueNode
+    class Parallel purpleBox
+    class Img redNode
+    class DetectMethod,DetectedFace whiteBox
+    class WorkersArea,HairRow1,HairRow2 invisible
+
+    %% 矢印の色設定（0〜5が黄色、6〜8が赤色）
+    linkStyle 0,1,2,3,4,5 stroke:#eab308,stroke-width:2.5px
+    linkStyle 6,7,8 stroke:#e63919,stroke-width:2.5px
 ```
 
 ### パイプライン詳細フロー
