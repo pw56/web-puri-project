@@ -16,7 +16,7 @@ export default defineConfig(({ mode }) => ({
     react(),
     VitePWA({
       strategies: 'injectManifest',
-      srcDir: 'app',
+      srcDir: './',
       filename: 'sw.js',
       registerType: 'autoUpdate',
       devOptions: { enabled: true },
