@@ -6,8 +6,9 @@ import {
 
 /**
  * プリ撮影画像のパーツ検出およびWeb Worker・Wasmメモリを統括するマネージャークラス
+ * プリ以外でも使える(ECサイトのAR機能など)
  */
-export declare class PuriMultiPersonPartsDetectorManager {
+export declare class BeautyGradeMultiPersonPartsDetectorManager {
   constructor(options?: DetectorOptions);
 
   /**

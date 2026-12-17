@@ -4,7 +4,7 @@
 
 ```mermaid
 flowchart LR
-    User["ユーザーの入力"] --> Drawing["<b>Drawingクラス</b><br>・ペンの落書き<br>・スタンプの描画<br>・落書きレイヤー全般の保持"]
+    User["ユーザーの入力"] --> Drawing["<b>PuriDrawingクラス</b><br>・ペンの落書き<br>・スタンプの描画<br>・落書きレイヤー全般の保持"]
     Drawing --> Render["描画"]
 
     style User fill:#e63919,stroke:#a3240d,stroke-width:2px,color:#fff
