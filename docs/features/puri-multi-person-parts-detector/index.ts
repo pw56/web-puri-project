@@ -7,7 +7,7 @@ import {
 /**
  * プリ撮影画像のパーツ検出およびWeb Worker・Wasmメモリを統括するマネージャークラス
  */
-export declare class MultiPersonPartsDetectorManager {
+export declare class PuriMultiPersonPartsDetectorManager {
   constructor(options?: DetectorOptions);
 
   /**
