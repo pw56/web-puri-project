@@ -7,7 +7,7 @@
   "type": "module",
   "main": "index.js",
   "dependencies": {
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "@tensorflow/tfjs": "^4.22.0",
     "fabric": "^7.4.0",
     "file-saver": "^2.0.5",
