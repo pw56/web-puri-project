@@ -15,7 +15,7 @@
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.8",
     "vite-plugin-pwa": "^2.0.0",
-    "zustand": "^5.1.0"
+    "zustand": "^5.1.1"
   },
   "devDependencies": {
     "@fontsource/hachi-maru-pop": "^5.3.1",
